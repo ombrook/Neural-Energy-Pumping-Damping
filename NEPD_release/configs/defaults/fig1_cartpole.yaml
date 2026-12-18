@@ -1,0 +1,127 @@
+# Defaults for configs/fig1_cartpole.yaml: plot styling, labels and rarely changed settings.
+# Anything set in fig1_cartpole.yaml (or with --set) overrides the value here.
+
+# ---- which controller ---------------------------------------------------------------------------
+runs_dir: runs
+checkpoint_path: null         # optional explicit .pth, overrides run/checkpoint
+device: cpu
+
+theta_star: null              # null -> loss.peak_target from the checkpoint's training cfg (pi/4)
+train_theta_range: null       # null -> ic.theta_range from the checkpoint's cfg; training ICs are +/- this range, omega = 0
+
+analytic:                     # Yi et al. (2020) Prop. 6 (almost-global)
+  id: analytic
+  enabled: true
+  label: 'Analytical'
+  color: '#f2b705'
+  ls: '-.'
+  lw: 2.0
+  zorder: 4
+
+input_clip:
+  analytic: true              # clip the analytical controller's input too (fair comparison)
+
+# ---- panels -------------------------------------------------------------------------------------
+panel_a:
+  xlim: [-1.5, 1.5]
+  ylim: [-1.2, 1.2]
+  show: [nepd1, analytic]     # which runs to draw (ids from nepd_runs / analytic); null -> all
+  t_max: 15.0                 # draw only the first t_max seconds in (a)
+  vmax: null                  # null -> max H_p in the panel
+  gamma: 0.7                  # <1 spreads the colours at low H_p (PowerNorm)
+  n_lines: 6                  # thin white level lines
+  train_box_h: 0.05           # half-height (data units) of the training-IC blocks
+  grid: 300
+  colorbar: true
+
+panel_b:                      # H_p(t) with the target level H_p* dashed
+  show: [nepd1, nepd2]
+  ylim: null
+
+panel_c:
+  show: null                  # null -> all runs
+  ylim: null
+
+panel_d:
+  use_cache: true             # reuse saved trajectories if this exact setup was simulated before
+  resimulate: false           # true -> ignore the cache and re-simulate (and overwrite)
+  converge_tol: 0.05          # printed count: mean |Phi|/|H_p*| over the last 10% below this
+  xlim: null                  # null -> region
+  ylim: null
+  trim_at_convergence: true   # stop drawing a trajectory once |Phi|/|H_p*| < trim_tol
+  trim_tol: 0.05
+  vmax: null
+  gamma: 0.5
+  n_lines: 0
+  train_box_h: 0.08
+  pi_ticks: true
+  grid: 400
+  colorbar: true
+
+cache_dir: figure_cache
+
+legend: {shared: true, ncol: 3, loc: 'outside upper center'}
+
+labels:
+  time: 'time [s]'
+  theta: '$\theta$ [rad]'
+  omega: '$\omega$ [rad/s]'
+  u: '$u$'
+  Hp: '$H_p$'
+  Hp_star: '$H_p^{*}$'
+  eta: '$|\eta|$'
+  target_orbit: 'Target orbit'
+  theta_star: '$\pm\theta_*$'
+  train_ics: 'Training ICs'
+
+panel_titles: ['(a)', '(b)', '(c)', '(d)']
+
+style:
+  figsize: [6.6, 5.3]
+  label_fontsize: 9
+  tick_fontsize: 8
+  legend_fontsize: 8
+  title_fontsize: 9
+  font_family: serif
+  mathtext_fontset: cm
+  usetex: false
+  despine: true
+  lw: 1.8
+  orbit_lw: 2.2
+  cmap: viridis
+  fill_strength: 1.0
+  n_fill: 40
+  contour_lw: 0.4
+  contour_alpha: 0.5
+  halo: false
+  halo_color: white
+  halo_extra: 1.4
+  thetastar_lw: 1.1
+  thetastar_color: '#ff2e63'
+  zero_lw: 0.9
+  box_fill: [1.0, 1.0, 1.0, 0.30]
+  box_edge: [1.0, 1.0, 1.0, 0.85]
+  box_lw: 0.5
+  box_hatch: null
+  traj_color: '#ffffff'
+  traj_lw: 0.7
+  traj_alpha: 0.85
+  dot_ms: 3.5
+  dot_fill: white
+  dot_edge: '#1a1a1a'
+
+save:
+  dir: figures
+  formats: [pdf, png]
+  dpi: 300
+  append_checkpoint_tag: false
+
+# ---- Floquet analysis (scripts/fig1_cartpole_floquet.py) ----------------------------------------
+floquet:
+  x0: null                    # burn-in IC; null -> abc.x0
+  pump_scales: null           # null -> the pump_scale of every nepd_runs entry
+  burn_dt: 0.02
+  max_iter: 12
+  section: {index: 0, value: 0.0, direction: up}   # Poincare section: theta = 0 crossed upwards
+  amp_tail_s: null            # window (s) for the steady amplitude max|theta|; null -> two orbit periods
+  seed: 0
