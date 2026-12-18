@@ -1,0 +1,43 @@
+# Fig. 1 and the numbers in Sec. 4.1: inverted pendulum on a cart.
+#   python scripts/fig1_cartpole.py         configs/fig1_cartpole.yaml   # figure
+#   python scripts/fig1_cartpole_floquet.py configs/fig1_cartpole.yaml   # Floquet multipliers, residual, amplitude error
+# Change any value here, or on the command line: --set panel_d.n=32 input_clip.u_max=null
+# Numbers may be written with pi, e.g. "0.3*pi". Plot styling is in defaults/fig1_cartpole.yaml.
+defaults: defaults/fig1_cartpole.yaml
+
+run: cartpole                 # trained controller in runs/cartpole/
+checkpoint: best_val          # best_val | best | final
+
+sim: {dt: 0.02}               # RK4 step [s] for every simulation (training used 0.0376)
+
+# NEPD with the pumping gain R_pp scaled by alpha (pump_scale) after training
+nepd_runs:
+  - {id: nepd1, pump_scale: 1.0, label: 'NEPD ($\alpha=1$)', color: '#1f77b4', ls: '-',  lw: 2.0, zorder: 5}
+  - {id: nepd2, pump_scale: 2.0, label: 'NEPD ($\alpha=2$)', color: '#ff7f0e', ls: '--', lw: 1.4, zorder: 6}
+
+analytic: {gamma1: 20.0, gamma2: 2.0}   # gains of the analytical controller, Yi et al. (2020) Prop. 6
+
+input_clip: {u_max: 5.0}      # |u| <= u_max in every simulation (u = cart acceleration); null = no saturation
+
+abc:                          # panels (a)-(c): one initial condition outside the training set
+  x0: [0.0, 0.3]              # (theta0, omega0)
+  t_max: 30.0
+
+panel_d:                      # panel (d): initial conditions far outside the training set
+  region: {theta: ["-pi", "pi"], omega: [-2.0, 2.0]}
+  n: 12                       # on the edge of the region
+  n_inner: 3                  # inside the target orbit, at inner_fracs of its size
+  inner_fracs: [0.5]
+  mode: perimeter             # perimeter | random (uniform in the region, uses seed)
+  seed: 0
+  pump_scale: 1.0
+  t_max: 40.0
+
+floquet:                      # Floquet multipliers of the closed-loop limit cycle (shooting + Newton)
+  t_burn: 60.0                # simulate this long to land near the orbit (initial guess for Newton)
+  steps: 1200                 # RK4 steps per period for the monodromy matrix
+  eps: 1.0e-6                 # central-difference step
+  tol: 1.0e-10                # Newton tolerance on |phi_T(x0) - x0|
+  n_train_check: 64           # also check that this many training-distribution trajectories converge
+
+save: {name: fig1_cartpole}   # -> figures/fig1_cartpole.{pdf,png}, figures/fig1_cartpole_floquet.json

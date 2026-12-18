@@ -1,0 +1,27 @@
+# Training config for the inverted pendulum on a cart (Sec. 4.1, Fig. 1): python train.py configs/train/cartpole.yaml
+# Keys left out take the defaults in nepd/build.py, nepd/controller.py and nepd/trainer.py.
+name: cartpole                                  # checkpoints -> runs/cartpole/
+plant: {name: cartpole}
+controller:
+  hp: {type: learned, Hp_star: 0.5, floor: 1.0e-4}   # learned H_p = 1/2 kappa_p(e) ||e||^2, kappa_p = softplus(NN) + floor
+  h_dim: 32                                     # width of every network (two hidden tanh layers)
+  pumping: kinematic                            # R_pp = Phi diag(0, K): no pumping/damping on the kinematic row
+  j12: softplus                                 # j12 = softplus(z)/ln2 > 0, equal to 1 at z = 0
+loss:
+  lambda_eta: 10.0                              # weight of the matching residual
+  lambda_p: 2.0                                 # weight of the orbit (energy-level) loss
+  orbit: peak                                   # orbit loss on the peak angle ...
+  peak_target: 0.7853981634                     # ... with target amplitude theta* = pi/4
+  window_frac: 0.3                              # orbit loss over the last 30% of each rollout
+rollout: {batch: 32, t_max: 15.0, dt: 0.03759398496}   # dt = 15/399
+ic: {theta_range: [0.3141592654, 0.9424777961]}         # theta0 = +/- U(0.1 pi, 0.3 pi), omega0 = 0
+train:
+  epochs: 1500
+  lr: 1.0e-2
+  gamma: 0.995                                  # exponential learning-rate decay per epoch
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 10
+  plot_every: 100                               # also the validation interval (best_val.pth)
+  wandb_project: NEPD
+  wandb_mode: disabled                          # online | offline | disabled (Weights & Biases logging)

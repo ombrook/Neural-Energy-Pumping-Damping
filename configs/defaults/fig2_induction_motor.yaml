@@ -1,0 +1,86 @@
+# Defaults for configs/fig2_induction_motor.yaml: plot styling, labels and rarely changed settings.
+# Anything set in fig2_induction_motor.yaml (or with --set) overrides the value here.
+
+runs_dir: runs
+checkpoint_path: null
+device: cpu
+double: false                 # true -> float64 model
+
+cache_dir: figure_cache
+
+analytic:
+  enabled: true
+  label: 'Analytical'
+  color: '#f2b705'
+  ls: '-.'
+  lw: 2.0
+
+ics:
+  min_spacing: 0.9            # random: minimum distance between outside ICs in the flux plane (avoids clumps)
+  psi_min: 0.2                # random: no ICs this close to psi = 0
+  r_train: 0.6                # rings mode only
+  radii_out: [2.5, 4.5]       # rings mode only
+  per_ring: 6                 # rings mode only
+  use_cache: true
+
+highlight:
+  label: 'NEPD (highlighted)'
+  color: '#d62728'
+  ls: '-'
+  lw: 2.0
+
+panel_a: {lim: 5.3}
+panel_b: {ylim: null, t_max: 8.0}
+
+panel_c:
+  n_omega: 201
+  n_angles: 16                # flux angles on |psi| = beta*; the shaded band is the spread over them
+  target_attr: null
+  ylim: null
+
+legend: {ncol: 4}
+labels:
+  time: 'time [s]'
+  psi1: '$\psi_1$'
+  psi2: '$\psi_2$'
+  omega: '$\omega$'
+  wdot: '$\dot\omega$ on $\|\psi\| = \beta^\star$'
+  many: 'NEPD, many ICs'
+  target_law: 'NEPD target'
+  target: 'Target ($\|\psi\| = \beta^\star$)'
+  omega_star: '$\omega^\star$'
+  omega0: '$\omega_0$'
+  train: 'Training range'
+panel_titles: ['(a)', '(b)', '(c)']
+
+style:
+  figsize: [6.6, 2.5]
+  label_fontsize: 9
+  tick_fontsize: 8
+  legend_fontsize: 8
+  title_fontsize: 9
+  font_family: serif
+  mathtext_fontset: cm
+  orbit_lw: 2.2
+  zero_lw: 0.9
+  train_fill: [0.88, 0.88, 0.88, 0.7]
+  train_edge: [0.60, 0.60, 0.60, 1.0]
+  traj_color: '#4a90c2'
+  traj_lw: 0.9
+  traj_alpha: 0.85
+  dot_ms: 3.5
+  dot_fill: white
+  dot_edge: '#1a1a1a'
+
+save:
+  dir: figures
+  formats: [pdf, png]
+  dpi: 300
+
+# ---- Floquet analysis (scripts/fig2_induction_motor_floquet.py) ---------------------------------
+floquet:
+  burn_dt: 0.01
+  max_iter: 12
+  section: {index: 1, value: 0.0, direction: up}   # psi_2 crossing zero upwards: once per flux revolution
+  tail_frac: 0.1              # steady errors = max over the last 10% of each trajectory
+  seed: 0
